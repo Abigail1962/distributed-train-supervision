@@ -1,29 +1,63 @@
 #include "Train.h"
 #include <sstream>
+#include <algorithm>
+#include <cmath>
 
-Train::Train(std::string id, std::string line) : id(id), line(line), position(0.0), speed(0.0), status("IDLE") {}
+Train::Train(std::string id, std::string line) 
+    : id(id), line(line), position(0.0), speed(0.0), acceleration(0.0), status("STOPPED") {}
 
 void Train::update(double dt) {
-    if (status == "RUNNING") {
-        position += speed * dt;
-        if (position > 10000.0) { // Reset after 10km for simulation
-            position = 0.0;
-        }
+    // Kinematic updates
+    speed += acceleration * dt;
+    
+    // Clamp speed limits
+    if (speed < 0.0) {
+        speed = 0.0;
+        acceleration = 0.0; // Stop braking when stopped
+        if (status == "BRAKING") status = "STOPPED";
+    }
+    if (speed > MAX_SPEED) {
+        speed = MAX_SPEED;
+        acceleration = 0.0;
+        if (status == "ACCELERATING") status = "CRUISING";
+    }
+    
+    position += speed * dt;
+    
+    if (position > 10000.0) { // Loop around
+        position = 0.0;
     }
 }
 
-void Train::setSpeed(double newSpeed) {
-    speed = newSpeed;
-    if (speed > 0) {
-        status = "RUNNING";
+void Train::commandSpeed(double targetSpeed) {
+    targetSpeed = std::min(targetSpeed, MAX_SPEED);
+    if (speed < targetSpeed) {
+        acceleration = MAX_ACCEL;
+        status = "ACCELERATING";
+    } else if (speed > targetSpeed) {
+        acceleration = MAX_BRAKE;
+        status = "BRAKING";
     } else {
-        status = "STOPPED";
+        acceleration = 0.0;
+        status = "CRUISING";
     }
 }
 
-std::string Train::getId() const {
-    return id;
+void Train::applyEmergencyBrake() {
+    acceleration = MAX_BRAKE * 2; // Harder braking
+    status = "ATP_BRAKING";
 }
+
+void Train::cruise() {
+    acceleration = 0.0;
+    status = "CRUISING";
+}
+
+double Train::getPosition() const { return position; }
+double Train::getSpeed() const { return speed; }
+std::string Train::getId() const { return id; }
+std::string Train::getLine() const { return line; }
+std::string Train::getStatus() const { return status; }
 
 std::string Train::toJSON() const {
     std::ostringstream oss;

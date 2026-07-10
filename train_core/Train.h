@@ -8,19 +8,34 @@ private:
     std::string id;
     double position; // Position on the track in meters
     double speed;    // Speed in m/s
+    double acceleration; // Current acceleration in m/s^2
     std::string line;
     std::string status;
+    
+    // Physics limits
+    const double MAX_SPEED = 30.0;
+    const double MAX_ACCEL = 1.0;
+    const double MAX_BRAKE = -1.5;
 
 public:
     Train(std::string id, std::string line);
     
-    // Updates train physics
+    // Updates train physics (kinematics)
     void update(double dt);
     
-    // Setters & Getters
-    void setSpeed(double newSpeed);
-    std::string toJSON() const;
+    // Control interface
+    void commandSpeed(double targetSpeed);
+    void applyEmergencyBrake();
+    void cruise();
+
+    // Getters
+    double getPosition() const;
+    double getSpeed() const;
     std::string getId() const;
+    std::string getLine() const;
+    std::string getStatus() const;
+    
+    std::string toJSON() const;
 };
 
 #endif // TRAIN_H
