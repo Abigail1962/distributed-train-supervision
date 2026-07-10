@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hitachi Distributed Train Supervision</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1e1e1e; color: #fff; margin: 0; padding: 20px; }
+        h1 { color: #00d2ff; }
+        .train-panel { background: #2d2d2d; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .train-header { display: flex; justify-content: space-between; font-size: 1.2em; font-weight: bold; border-bottom: 1px solid #444; padding-bottom: 10px; margin-bottom: 10px; }
+        .status { color: #00ff88; }
+        .track { width: 100%; height: 20px; background: #444; border-radius: 10px; position: relative; overflow: hidden; margin-top: 10px; }
+        .train-marker { position: absolute; top: 0; height: 100%; width: 20px; background: #00d2ff; border-radius: 50%; transition: left 0.1s linear; }
+    </style>
+</head>
+<body>
+    <h1>Real-Time Train Supervision Dashboard</h1>
+    <div id="trains-container">Waiting for telemetry data...</div>
+
+    <script>
+        const ws = new WebSocket('ws://127.0.0.1:8765');
+        const container = document.getElementById('trains-container');
+        
+        ws.onopen = () => { container.innerHTML = "Connected to Engine... Waiting for trains..."; };
+        ws.onclose = () => { container.innerHTML = "Disconnected from Engine."; };
+
+        ws.onmessage = (event) => {
+            const trains = JSON.parse(event.data);
+            let html = '';
+            trains.forEach(train => {
+                // Map position (0 to 10000m) to percentage
+                const percent = (train.position / 10000) * 100;
+                
+                html += `
+                    <div class="train-panel">
+                        <div class="train-header">
+                            <span>ID: ${train.id} (${train.line})</span>
+                            <span class="status">${train.status}</span>
+                        </div>
+                        <div>Speed: ${train.speed.toFixed(2)} m/s</div>
+                        <div>Position: ${train.position.toFixed(2)} m</div>
+                        <div class="track">
+                            <div class="train-marker" style="left: ${percent}%;"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        };
+    </script>
+</body>
+</html>
