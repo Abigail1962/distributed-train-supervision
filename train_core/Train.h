@@ -36,6 +36,10 @@ public:
     std::string getStatus() const;
     
     std::string toJSON() const;
+    
+    // Custom Memory Allocator Overrides
+    static void* operator new(size_t size);
+    static void operator delete(void* pointer);
 };
 
 #endif // TRAIN_H

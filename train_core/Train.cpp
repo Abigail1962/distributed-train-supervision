@@ -1,9 +1,24 @@
 #include "Train.h"
+#include "MemoryPool.h"
 #include <sstream>
 #include <algorithm>
 #include <cmath>
 
-Train::Train(std::string id, std::string line) 
+// Define a static MemoryPool specifically for Train objects (Size: 100 trains)
+static MemoryPool<Train, 100> trainPool;
+
+void* Train::operator new(size_t size) {
+    if (size != sizeof(Train)) {
+        return ::operator new(size); // Fallback for unexpected sizes
+    }
+    return trainPool.allocate();
+}
+
+void Train::operator delete(void* pointer) {
+    trainPool.deallocate(pointer);
+}
+
+Train::Train(std::string id, std::string line)  
     : id(id), line(line), position(0.0), speed(0.0), acceleration(0.0), status("STOPPED") {}
 
 void Train::update(double dt) {

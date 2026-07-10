@@ -17,10 +17,10 @@ int main() {
 
     NetworkManager network;
     
-    // Spawn some trains using smart pointers
-    auto t1 = std::make_shared<Train>("TRN-101", "Red Line");
-    auto t2 = std::make_shared<Train>("TRN-102", "Red Line"); // Same line to test ATP
-    auto t3 = std::make_shared<Train>("TRN-103", "Green Line");
+    // Spawn some trains using smart pointers wrapped around custom 'new'
+    auto t1 = std::shared_ptr<Train>(new Train("TRN-101", "Red Line"));
+    auto t2 = std::shared_ptr<Train>(new Train("TRN-102", "Red Line")); // Same line to test ATP
+    auto t3 = std::shared_ptr<Train>(new Train("TRN-103", "Green Line"));
 
     // Put t2 ahead of t1 to test ATP intervention
     t1->update(0); // position 0
